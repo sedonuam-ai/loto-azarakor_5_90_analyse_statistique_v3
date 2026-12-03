@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1f44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AZARAKOR-LOTO5_90</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* Mise en page : en-tête collant + bandeau d'onglets défilant, une vue en cartes par onglet, tableaux défilant dans leur boîte */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14201d; --muted:#5b6b66; --line:#d9e0dd;
+  --brand:#0e6b5c; --brand-ink:#ffffff; --accent:#b4690e; --accent-soft:#f7ead6;
+  --good:#1a7f45; --warn:#a16207; --bad:#b42318; --chip:#e6eeeb; --ball:#e9f1ee;
+  --hist:#e6eeeb; --oos:#e2ecf8; --oos-ink:#1d4f91;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1816; --surface:#16231f; --ink:#e6efec; --muted:#97aaa4; --line:#2a3a35;
+  --brand:#3dbfa6; --brand-ink:#06221c; --accent:#e5a24a; --accent-soft:#33260f;
+  --good:#4cc47e; --warn:#e0b34a; --bad:#f0827a; --chip:#1f302b; --ball:#1f302b;
+  --hist:#1f302b; --oos:#1b2a40; --oos-ink:#8db8f0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1816; --surface:#16231f; --ink:#e6efec; --muted:#97aaa4; --line:#2a3a35;
+  --brand:#3dbfa6; --brand-ink:#06221c; --accent:#e5a24a; --accent-soft:#33260f;
+  --good:#4cc47e; --warn:#e0b34a; --bad:#f0827a; --chip:#1f302b; --ball:#1f302b;
+  --hist:#1f302b; --oos:#1b2a40; --oos-ink:#8db8f0; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:980px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 6px;margin-inline:-2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;flex:none;border-radius:10px}
+h1{font-size:19px;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:13px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none;align-items:center}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;padding:8px 13px;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:600;font-size:13.5px;border:1px solid transparent}
+nav.tabs a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+nav.tabs .sep{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 2px 0 8px;border-left:2px solid var(--line);margin-left:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;min-width:0}
+.note{font-size:13px;color:var(--muted)}
+.warn{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink);margin-top:12px}
+.scope{border-radius:10px;padding:9px 12px;font-size:12.5px;margin-top:12px;font-weight:600}
+.scope.hist{background:var(--hist);color:var(--ink)}
+.scope.oos{background:var(--oos);color:var(--oos-ink)}
+.scope b{letter-spacing:.05em}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{min-width:0}.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:12.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{min-width:0}
+label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+label.inl{flex-direction:row;align-items:center;gap:6px}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+input[type=number]{width:70px;font-variant-numeric:tabular-nums}
+input[type=checkbox],input[type=radio]{width:auto;padding:0}
+input.id{width:110px}
+textarea{width:100%;min-height:110px;font-family:var(--mono);font-size:13px}
+button,label.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+label.btn{flex-direction:row;color:var(--brand-ink);font-size:14px}
+label.btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+button.sec,label.btn.sec{background:var(--chip);color:var(--ink)}
+button.big,label.btn.big{padding:14px 16px;font-size:15px;width:100%}
+button.del{background:transparent;color:var(--bad);padding:4px 8px;font-weight:600}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.msg{font-size:13px;margin-top:8px}.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}.msg.warn2{color:var(--warn)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px;max-height:70vh;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+th,td{padding:7px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--surface);font-size:12px;color:var(--muted);font-weight:700;z-index:1;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td.l,th.l{text-align:left}
+td.wrap{white-space:normal;min-width:180px;text-align:left}
+.bar{background:linear-gradient(90deg,var(--ball) var(--w,0%),transparent var(--w,0%))}
+.balls{display:inline-flex;gap:4px}
+.b{min-width:26px;height:26px;padding:0 4px;border-radius:7px;background:var(--ball);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.b.hit{background:var(--brand);color:var(--brand-ink)}
+.b.i{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--chip)}
+.pill.g{background:transparent;color:var(--good);border:1px solid var(--good)}
+.pill.w{color:var(--warn);border:1px solid var(--warn);background:transparent}
+.pill.r{color:var(--bad);border:1px solid var(--bad);background:transparent}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--chip);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.setcard.win{border-color:var(--good)}
+.setcard h2{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+a{color:var(--brand)}
+.top3{display:flex;gap:8px;flex-wrap:wrap}
+ul.plain{margin:6px 0 0;padding-left:18px;font-size:13px}
+details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.pipe{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.pipe li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px}
+.pipe li b{min-width:150px}
+.bar-alert{position:sticky;top:calc(env(safe-area-inset-top,0px) + 0px);z-index:4;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:13px;font-weight:600}
+.bar-alert.err{background:var(--bad);color:#fff}
+.bar-alert.info{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;max-width:92vw;padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600;background:var(--ink);color:var(--bg);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+#toast.err{background:var(--bad);color:#fff}
+#updbar{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--brand);color:var(--brand-ink);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;font-size:14px}
+#updbar button{background:var(--brand-ink);color:var(--brand)}
+footer{margin-top:24px;font-size:12px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.gamebar{display:flex;align-items:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap}.gamebar label{font-weight:700;color:var(--muted,#9aa)}.gamebar select{flex:1;min-width:150px;max-width:280px}
+.dayrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#2a3a36)}.dayrow:first-of-type{border-top:0}.dayrow .nm{flex:1;min-width:130px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img class="logo" alt="" width="44" height="44" src="icon-192.png"><h1>AZARAKOR-LOTO5_90 <small>(Analyse et Statistiques)</small></h1></div>
+    <div class="gamebar"><label for="gameSel">Jeu</label><select id="gameSel" aria-label="Choisir le jeu"></select><span class="pill" id="gameInfo"></span></div>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  </header>
+  <div id="alerts"></div>
+  <main id="view"></main>
+  <footer>AZARAKOR-LOTO5_90 · version <span id="ver"></span> · fonctionne hors connexion · outil descriptif, aucune prévision</footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="updbar" hidden><span>Une nouvelle version est installée.</span><button id="updbtn" type="button">Recharger</button></div>
+
+<script src="app-core.js"></script>
+<script src="xlsx-lite.js"></script>
+<script>
+"use strict";
+const VERSION="3.0.0";
+const SEED=[["N°1298",[3,11,52,73,87]],["N°1299",[11,21,25,70,83]],["N°1300",[5,14,45,66,81]],["N°1301",[27,47,57,65,77]],["N°1302",[26,37,52,69,85]],["N°1303",[15,25,29,34,64]],["N°1304",[8,20,47,58,82]],["N°1305",[15,62,74,78,86]],["N°1306",[24,47,51,88,90]],["N°1307",[3,24,25,73,85]],["N°1308",[48,52,72,82,90]],["N°1309",[29,40,47,68,80]],["N°1310",[6,10,36,42,48]],["N°1311",[12,22,32,63,71]],["N°1312",[10,46,68,86,89]],["N°1313",[6,10,20,40,87]],["N°1314",[1,15,35,72,83]],["N°1315",[4,15,32,55,58]],["N°1316",[10,33,54,84,88]],["N°1317",[27,59,67,79,89]],["N°1318",[3,4,26,72,78]],["N°1319",[44,52,75,86,89]],["N°1320",[7,10,22,83,85]],["N°1321",[6,13,21,50,56]],["N°1322",[30,40,41,59,60]],["N°1323",[19,44,56,68,72]],["N°1324",[14,17,60,85,87]],["N°1325",[4,10,28,80,85]],["N°1326",[18,48,57,64,86]],["N°1327",[17,20,33,70,75]],["N°1328",[15,30,64,67,89]],["N°1329",[36,41,50,52,75]],["N°1330",[3,31,54,56,80]],["N°1331",[10,28,47,80,87]],["N°1332",[7,18,46,60,89]],["N°1333",[35,38,53,57,83]],["N°1334",[26,35,60,79,82]],["N°1335",[34,68,71,75,88]],["N°1336",[13,20,77,78,81]],["N°1337",[11,17,26,43,63]],["N°1338",[7,8,43,45,48]],["N°1339",[24,26,27,40,44]],["N°1340",[2,19,25,34,86]],["N°1341",[1,29,30,39,73]],["N°1342",[1,26,34,53,61]],["N°1343",[1,6,15,43,46]]];
+const AZ=window.AZ, X=window.XlsxLite;
+/* 12 jeux, chacun avec son propre stockage. Le Loto Diamant garde les clés d'origine : ses tirages restent lisibles. */
+const GAMES=[
+ {id:"diamant",name:"Loto Diamant",day:"Lundi"},{id:"gold",name:"Loto Gold",day:"Lundi"},
+ {id:"cash",name:"Loto Cash",day:"Mardi"},{id:"boom",name:"Loto Boom",day:"Mardi"},
+ {id:"benz",name:"Loto Benz",day:"Mercredi"},{id:"prestige",name:"Loto Prestige",day:"Mercredi"},
+ {id:"million",name:"Loto Million",day:"Jeudi"},{id:"super",name:"Loto Super",day:"Jeudi"},
+ {id:"kadoo",name:"Loto Kadoo",day:"Vendredi"},{id:"king",name:"Loto King",day:"Vendredi"},
+ {id:"sam",name:"Loto Sam",day:"Samedi"},{id:"bingo",name:"Loto Bingo",day:"Samedi"}];
+const GAMES_BY_ID={};GAMES.forEach(g=>{GAMES_BY_ID[g.id]=g});
+const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const KEY_GAME="azarakor_game_v1";    /* dernier jeu ouvert */
+const NEED=5, FEW=30;                  /* tirages minimum pour calculer / en dessous : avertissement */
+function keysFor(id){
+  if(id==="diamant")return{draws:"sri5_draws_v1",bk:"azarakor_backups_v2",sets:"azarakor_sets_v1",bad:"azarakor_corrupt_v1",setsBad:"azarakor_sets_corrupt_v1"};
+  const p="azarakor_g_"+id+"_";return{draws:p+"draws_v1",bk:p+"backups_v1",sets:p+"sets_v1",bad:p+"corrupt_v1",setsBad:p+"sets_corrupt_v1"};
+}
+let GAME=GAMES[0],KEY,KEY_BK,KEY_SETS,KEY_BAD,KEY_SETS_BAD;
+function setKeys(){const k=keysFor(GAME.id);KEY=k.draws;KEY_BK=k.bk;KEY_SETS=k.sets;KEY_BAD=k.bad;KEY_SETS_BAD=k.setsBad}
+const PAIR_NAMES=AZ.PAIR_NAMES;
+const TABS=[["jeux","Jeux"],["accueil","Accueil"],["tirages","Tirages"],"Analyses historiques",["frequences","Fréquences"],["associations","Associations"],["structures","Structures"],["reduction","Réduction"],["optimisation","Optimisation"],"Outil",["generateur","Générateur"],["mesgrilles","Mes grilles"],"Tests hors échantillon",["tests","Test chronologique"],["hasard","Hasard"]];
+const SIZES=[10,20,30,50,90,180];
+
+/* ---------- outils ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const qa=s=>document.querySelectorAll(s);
+const seedDraws=()=>SEED.map(d=>({id:d[0],n:d[1].slice()}));
+const copyDraws=a=>a.map(d=>({id:d.id,n:d.n.slice()}));
+function stamp(){const d=new Date(),p=x=>String(x).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())}
+function fmtDate(iso){try{return new Date(iso).toLocaleString("fr-FR")}catch(e){return iso}}
+
+/* ---------- stockage local sécurisé ---------- */
+const storage={ok:true,error:"",note:""};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){
+  try{localStorage.setItem(k,v);if(localStorage.getItem(k)!==v)return{ok:false,error:"relecture différente après écriture"};return{ok:true}}
+  catch(e){return{ok:false,error:(e&&e.message)||String(e)}}
+}
+try{const g=GAMES_BY_ID[localStorage.getItem(KEY_GAME)];if(g)GAME=g}catch(e){}
+setKeys();
+const isDiamant=()=>GAME.id==="diamant";
+const seedFor=()=>isDiamant()?seedDraws():[];
+function load(){
+  let raw;
+  try{raw=localStorage.getItem(KEY)}catch(e){storage.ok=false;storage.error="stockage local inaccessible ("+((e&&e.message)||e)+")";return seedFor()}
+  if(raw===null)return seedFor();
+  let arr=null;try{arr=JSON.parse(raw)}catch(e){}
+  if(!Array.isArray(arr)||(!arr.length&&isDiamant())){
+    lsSet(KEY_BAD,raw);
+    storage.note="Les données enregistrées sont illisibles. Une copie a été conservée et rien n'a été effacé. "+(isDiamant()?"Le jeu d'origine est affiché":"L'historique de ce jeu est affiché vide")+" ; utilisez « Restaurer » pour récupérer vos tirages.";
+    return seedFor();
+  }
+  const good=arr.filter(d=>AZ.validateDraw(d).length===0).map(d=>({id:d.id,n:d.n.slice()}));
+  if(good.length!==arr.length){
+    lsSet(KEY_BAD,raw);
+    storage.note=(arr.length-good.length)+" tirage(s) invalide(s) écarté(s) de l'affichage. Une copie complète des données d'origine est conservée.";
+  }
+  return (good.length||!isDiamant())?good:seedFor();
+}
+let draws=load();
+function loadSets(){
+  const raw=lsGet(KEY_SETS);if(raw===null)return[];
+  try{
+    const a=JSON.parse(raw);if(!Array.isArray(a))throw new Error("format");
+    const good=a.filter(x=>AZ.validateSetObject(x).length===0);
+    if(good.length!==a.length){lsSet(KEY_SETS_BAD,raw);storage.note=(storage.note?storage.note+" ":"")+(a.length-good.length)+" jeu(x) de grilles invalide(s) écarté(s) de l'affichage ; copie conservée."}
+    return good;
+  }catch(e){lsSet(KEY_SETS_BAD,raw);storage.note=(storage.note?storage.note+" ":"")+"Les jeux de grilles enregistrés sont illisibles : une copie a été conservée, rien n'a été effacé.";return[]}
+}
+let sets=loadSets();
+function commitSets(next,okMsg){
+  sets=next;const r=lsSet(KEY_SETS,JSON.stringify(sets));
+  if(!r.ok){const m="ÉCHEC de l'enregistrement des grilles : "+r.error+". Elles restent affichées mais ne sont pas conservées sur l'appareil : exportez une sauvegarde.";toast(m,"err");return{ok:false,error:m}}
+  toast(okMsg||"Grilles enregistrées.");return{ok:true};
+}
+function makeCheck(drawId,n,grids){const r=AZ.checkGrids(grids,n);return{drawId:drawId,n:n.slice(),t:new Date().toISOString(),best:r.best,tiers:r.tiers}}
+/* contrôle automatique des jeux en attente avec un tirage qui vient d'être saisi */
+function runChecks(id,n){
+  const items=[];
+  const next=sets.map(s=>{
+    if(s.checks.length)return s;
+    const chk=makeCheck(id,n,s.grids);items.push({id:s.id,label:s.label,res:AZ.checkGrids(s.grids,n)});
+    return Object.assign({},s,{checks:[chk]});
+  });
+  if(!items.length)return;
+  const r=commitSets(next,items.length+" jeu(x) de grilles contrôlé(s) avec "+id+".");
+  ui.lastCheck=r.ok?{drawId:id,n:n.slice(),items:items}:null;
+}
+function persist(){
+  const r=lsSet(KEY,JSON.stringify(draws));
+  storage.ok=r.ok;storage.error=r.ok?"":r.error;return r;
+}
+(function firstSave(){if(isDiamant()&&lsGet(KEY)===null&&storage.ok)persist();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}})();
+
+/* sauvegardes de sécurité : les tirages ne sont jamais supprimés automatiquement ; seules les plus anciennes copies de sécurité (au-delà de 10) sont renouvelées */
+function getSnaps(){try{const a=JSON.parse(lsGet(KEY_BK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function addSnap(reason){
+  if(!draws.length)return{ok:true};
+  const a=getSnaps(),cs=AZ.checksum(draws);
+  if(a[0]&&a[0].checksum===cs)return{ok:true};
+  a.unshift({t:new Date().toISOString(),reason:reason,count:draws.length,checksum:cs,draws:copyDraws(draws)});
+  while(a.length>10)a.pop();
+  let r=lsSet(KEY_BK,JSON.stringify(a));
+  if(!r.ok){while(a.length>3)a.pop();r=lsSet(KEY_BK,JSON.stringify(a))}
+  return r;
+}
+
+/* ---------- moteur : tout est recalculé à chaque modification des tirages ---------- */
+let weights=Object.assign({},AZ.W_DEFAULT);
+const cache=new Map();let lastUpdate=new Date(),revision=0;
+function bump(){cache.clear();ui.haz=null;revision++;lastUpdate=new Date()}
+function memo(k,fn){if(!cache.has(k))cache.set(k,fn());return cache.get(k)}
+const M={
+  ranked:()=>memo("rank",()=>AZ.rankStructures(draws)),
+  freqs:()=>memo("freqs",()=>AZ.freqs(draws)),
+  red:n=>memo("red"+n,()=>AZ.reductionGrids(draws,n)),
+  opt:pool=>memo("opt"+pool+JSON.stringify(weights),()=>AZ.optimisation(draws,weights,pool)),
+  sel:n=>memo("sel"+n+JSON.stringify(weights),()=>AZ.selectGrids(draws,weights,n)),
+  chrono:(W,N)=>memo("chr"+W+"-"+N,()=>AZ.chrono(draws,W,N)),
+  leak:(W,N)=>memo("leak"+W+"-"+N,()=>AZ.chronoLeakCheck(draws,W,N)),
+  audit:()=>memo("audit",()=>AZ.auditDraws(draws)),
+  assoc:k=>memo("as"+k,()=>AZ.assocTable(draws,k))
+};
+
+/* ---------- état de l'interface ---------- */
+const ui={freqSort:"num",freqHide:true,pair:0,structN:46,genInts:[8,41,21,14],autoN:10,redN:50,W:10,N:50,seed:2026,R:300,haz:null,
+  pending:null,pendingCands:null,pendSort:false,pendSheets:null,pendSheet:null,restore:null,msg:{},exportText:"",arm:null,chkOn:true,lastCheck:null};
+
+function toast(text,kind){
+  const t=$("toast");t.textContent=text;t.className=kind==="err"?"err":"";t.hidden=false;
+  clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},kind==="err"?7000:3800);
+}
+function switchGame(id){
+  const g=GAMES_BY_ID[id];if(!g)return false;
+  GAME=g;try{localStorage.setItem(KEY_GAME,id)}catch(e){}
+  setKeys();storage.note="";draws=load();sets=loadSets();
+  ui.pending=null;ui.pendingCands=null;ui.pendSheets=null;ui.pendSheet=null;ui.restore=null;ui.msg={};ui.exportText="";ui.exportFrom=null;ui.lastCheck=null;ui.impText="";ui.gRestore=null;
+  bump();return true;
+}
+function peekGame(id){
+  if(id===GAME.id)return{draws:draws,sets:sets};
+  const k=keysFor(id);let d=[],st=[],raw=lsGet(k.draws);
+  if(raw===null&&id==="diamant")d=seedDraws();
+  else try{const a=JSON.parse(raw||"[]");if(Array.isArray(a))d=a.filter(x=>AZ.validateDraw(x).length===0)}catch(e){}
+  try{const a=JSON.parse(lsGet(k.sets)||"[]");if(Array.isArray(a))st=a.filter(x=>AZ.validateSetObject(x).length===0)}catch(e){}
+  return{draws:d,sets:st};
+}
+/* enregistre une nouvelle liste de tirages ; sauvegarde de sécurité préalable si demandé */
+function commit(next,opts){
+  opts=opts||{};
+  if(opts.snapshot){
+    const s=addSnap(opts.snapshot);
+    if(!s.ok){const m="Sauvegarde de sécurité impossible ("+s.error+"). Action annulée : vos tirages n'ont pas été modifiés. Exportez d'abord une sauvegarde.";toast(m,"err");return{ok:false,error:m}}
+  }
+  draws=next;bump();
+  const r=persist();
+  if(!r.ok){
+    const m="ÉCHEC de l'enregistrement local : "+r.error+". Les tirages restent affichés mais ne sont pas conservés sur l'appareil. Exportez une sauvegarde maintenant.";
+    toast(m,"err");return{ok:false,error:m,memoryOnly:true};
+  }
+  toast(opts.okMsg||"Enregistré ("+draws.length+" tirages).");
+  return{ok:true};
+}
+function saveFile(name,mime,text){
+  ui.exportText=text;
+  try{const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);return true}
+  catch(e){return false}
+}
+function copyText(t,done){
+  const fb=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done(ok)};
+  try{navigator.clipboard.writeText(t).then(()=>done(true),fb)}catch(e){fb()}
+}
+function armed(btn,label,confirmLabel,action){      /* confirmation en deux temps, sans boîte de dialogue */
+  if(btn.dataset.arm){action();return}
+  btn.dataset.arm="1";btn.textContent=confirmLabel;
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.textContent=label}},4000);
+}
+
+/* ---------- composants d'affichage ---------- */
+const balls=a=>'<span class="balls">'+a.map(x=>'<span class="b">'+x+'</span>').join("")+'</span>';
+const ballsHit=(a,h)=>'<span class="balls">'+a.map(x=>'<span class="b'+(h.indexOf(x)>=0?' hit':'')+'">'+x+'</span>').join("")+'</span>';
+const ib=a=>'<span class="balls">'+a.map(x=>'<span class="b i">'+x+'</span>').join("")+'</span>';
+const scopeHist='<div class="scope hist"><b>ANALYSE HISTORIQUE</b> · calculée sur tous les tirages enregistrés (dans l’échantillon). Elle décrit le passé.</div>';
+const scopeOos='<div class="scope oos"><b>TEST HORS ÉCHANTILLON</b> · chaque tirage testé est comparé à des grilles construites uniquement avec les tirages qui le précèdent.</div>';
+const disclaimer='<div class="warn">Ces calculs décrivent le passé. Chaque tirage est indépendant : la fréquence passée d’un intervalle ou d’une paire ne change pas les chances du prochain tirage. Rien ici n’est une prévision ni un gain garanti.</div>';
+const msgHtml=m=>m&&m.text?'<div class="msg '+(m.kind||"")+'">'+esc(m.text)+'</div>':"";
+const checksHtml=c=>'<div class="row" style="margin-top:8px">'+c.checks.map(x=>'<span class="pill '+(x.pass?"g":"r")+'">'+(x.pass?"✓ ":"✗ ")+esc(x.label)+(x.detail?" — "+esc(x.detail):"")+'</span>').join("")+'</div>';
+
+/* ---------- vues ---------- */
+const V={};
+const effW=()=>Math.min(ui.W,Math.max(3,draws.length-1));
+
+V.accueil=()=>{
+  const f=M.freqs(),tot=draws.length*4,rk=M.ranked(),au=M.audit();
+  const order=[...Array(89).keys()].map(i=>i+1).sort((a,b)=>f.t[b]-f.t[a]||a-b);
+  const top=order.slice(0,8).filter(v=>f.t[v]>0),last=draws[draws.length-1];
+  const exactRep=rk.filter(r=>r.occ>1).length;
+  const as=[0,1,2,3,4,5].map(k=>M.assoc(k).length);
+  const red=M.red(50),opt=M.opt(50),W=Math.min(ui.W,Math.max(3,draws.length-1)),ch=M.chrono(W,ui.N);
+  return `<div class="card"><div class="grid">
+    <div class="stat"><b>${draws.length}</b><span>tirages enregistrés</span></div>
+    <div class="stat"><b>${tot}</b><span>intervalles calculés</span></div>
+    <div class="stat"><b>${top.length?top[0]:"–"}</b><span>intervalle le plus fréquent (${top.length?f.t[top[0]]:0} fois)</span></div>
+    <div class="stat"><b>${exactRep}</b><span>structures exactes répétées</span></div></div></div>
+  <div class="card"><h2>Dernier tirage</h2><div class="row"><b>${esc(last.id)}</b>${balls(last.n)}</div>
+    <div class="row" style="margin-top:8px"><span class="note">Intervalles</span>${ib(AZ.ints(last.n))}</div></div>
+  <div class="card"><h2>Intervalles les plus fréquents</h2>
+    <div class="top3">${top.map(v=>`<span class="pill">${v} × ${f.t[v]}</span>`).join("")}</div>
+    <p class="note" style="margin:10px 0 0">Les intervalles sont les écarts entre numéros consécutifs : I1 = N2−N1, I2 = N3−N2, I3 = N4−N3, I4 = N5−N4.</p></div>
+  <div class="card"><h2>Moteur SR-I5/90</h2>
+    <p class="note" style="margin:0 0 8px">Toute modification ou addition d’un tirage met à jour automatiquement les étapes ci-dessous. Dernière mise à jour : ${lastUpdate.toLocaleTimeString("fr-FR")} (${draws.length} tirages).</p>
+    <ul class="pipe">
+      <li><b>1. Fréquences</b><span>${tot} intervalles sur ${draws.length} tirages</span></li>
+      <li><b>2. Six associations</b><span>${as.map((c,k)=>PAIR_NAMES[k]+" : "+c).join(" · ")} paires distinctes</span></li>
+      <li><b>3. Classement des structures</b><span>${rk.length} structures I1-I2-I3-I4 · meilleur soutien ${rk.length?rk[0].sup:0}</span></li>
+      <li><b>4. Réduction des grilles</b><span>${red.length} grilles construites</span></li>
+      <li><b>5. Optimisation</b><span>${opt.length} grilles notées · meilleur score ${opt.length?opt[0].score:0}</span></li>
+      <li><b>6. Test chronologique</b><span>${ch.length} tirages testés (apprentissage ${W}, ${ui.N} grilles)</span></li>
+      <li><b>7. Grilles enregistrées</b><span>${sets.length} jeu(x) · ${sets.filter(x=>!x.checks.length).length} en attente de contrôle</span></li>
+    </ul></div>
+  <div class="card"><h2>Contrôle des données</h2>
+    <div class="row"><span class="pill ${au.ok?"g":"r"}">${au.ok?"✓ "+draws.length+" tirages valides, aucune anomalie":"✗ "+au.issues.length+" anomalie(s)"}</span>
+    <span class="pill ${storage.ok?"g":"r"}">${storage.ok?"✓ stockage local actif":"✗ stockage local en échec"}</span></div>
+    <p class="note" style="margin:8px 0 0">Vérifié : 5 numéros distincts, croissants, de 1 à 90, intervalles non nuls, I1+I2+I3+I4 = N5−N1.</p></div>
+  ${disclaimer}`;
+};
+
+function tierPills(t){
+  return `<span class="pill ${t[5]?"g":""}">5/5 : ${t[5]}</span><span class="pill">4/5 : ${t[4]}</span><span class="pill">3/5 : ${t[3]}</span><span class="pill">2/5 : ${t[2]}</span>`;
+}
+function lastCheckCard(){
+  const c=ui.lastCheck;if(!c)return"";
+  return `<div class="card" style="border-color:var(--brand)"><h2>Contrôle de vos grilles avec ${esc(c.drawId)}</h2>
+    <div class="row"><span class="note">Tirage</span>${balls(c.n)}</div>
+    ${c.items.map(it=>`<div style="margin-top:10px"><b>${esc(it.label)}</b>
+      <div class="row" style="margin-top:6px">${it.res.winners?`<span class="pill g">${it.res.winners} grille${it.res.winners>1?"s":""} gagnante${it.res.winners>1?"s":""} (5/5)</span>`:`<span class="pill">Aucune grille à 5/5</span>`}<span class="pill">Meilleur : ${it.res.best}/5</span>${tierPills(it.res.tiers)}</div></div>`).join("")}
+    <p class="note" style="margin:10px 0 0">Détail grille par grille : onglet <a href="#mesgrilles">Mes grilles</a>. L’application compte seulement les numéros trouvés ; les gains dépendent des règles du jeu.</p></div>`;
+}
+function auditCard(){
+  const au=M.audit();
+  return `<div class="card"><h2>Contrôle de l’historique</h2>
+    <div class="row"><span class="pill ${au.ok?"g":"r"}">${au.ok?"✓ Aucune anomalie ("+draws.length+" tirages)":"✗ "+au.issues.length+" anomalie(s)"}</span></div>
+    ${au.ok?"":`<ul class="plain">${au.issues.slice(0,30).map(i=>`<li>${esc(i.id||"?")} : ${esc(i.msg)}</li>`).join("")}</ul>`}
+    <p class="note" style="margin:8px 0 0">Contrôle systématique : 5 numéros distincts, ordre croissant, valeurs de 1 à 90, aucun intervalle nul, I1+I2+I3+I4 = N5−N1, aucun numéro de tirage en double.</p></div>`;
+}
+function pendingCard(){
+  const p=ui.pending;if(!p)return"";
+  const cls=AZ.classifyCandidates(ui.pendingCands,draws,{sort:ui.pendSort});
+  const bad=cls.rows.filter(r=>r.status!=="ok");
+  return `<div class="card" style="border-color:var(--brand)"><h2>Vérification avant importation</h2>
+    <p class="note" style="margin:0 0 8px">Source : ${esc(p.label)}. Rien n’est enregistré tant que vous n’avez pas confirmé.</p>
+    ${ui.pendSheets&&ui.pendSheets.length>1?`<label>Feuille lue<select id="pSheet">${ui.pendSheets.map(n=>`<option ${n===ui.pendSheet?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`:(ui.pendSheet?`<p class="note" style="margin:0 0 8px">Feuille lue : ${esc(ui.pendSheet)}</p>`:"")}
+    <div class="row"><span class="pill">Lignes lues : ${cls.read}</span><span class="pill g">Acceptées : ${cls.accepted}</span><span class="pill ${cls.refused?"r":""}">Refusées : ${cls.refused}</span><span class="pill ${cls.already?"w":""}">Déjà enregistrées : ${cls.already}</span></div>
+    <label class="inl" style="margin-top:10px"><input type="checkbox" id="pSort" ${ui.pendSort?"checked":""}> Trier les 5 numéros par ordre croissant avant contrôle</label>
+    ${bad.length?`<details open><summary>Lignes non importées (${bad.length})</summary><div class="scroll"><table><thead><tr><th>Ligne</th><th class="l">Statut</th><th class="l">Numéros lus</th><th class="l">Raison</th></tr></thead><tbody>${bad.slice(0,60).map(r=>`<tr><td>${r.line}</td><td class="l">${r.status==="dup"?"Déjà enregistrée":"Refusée"}</td><td class="l">${esc((r.n||[]).join(" "))}</td><td class="wrap">${esc(r.reason)}</td></tr>`).join("")}</tbody></table></div>${bad.length>60?`<p class="note">… et ${bad.length-60} autres lignes.</p>`:""}</details>`:""}
+    ${cls.accepted?`<details><summary>Aperçu des tirages acceptés</summary><div class="scroll"><table><thead><tr><th>Tirage</th><th class="l">Numéros</th></tr></thead><tbody>${cls.rows.filter(r=>r.status==="ok").slice(0,15).map(r=>`<tr><td>${esc(r.id)}</td><td class="l">${balls(r.n)}</td></tr>`).join("")}</tbody></table></div></details>`:""}
+    <div class="row" style="margin-top:12px"><button id="pOk" ${cls.accepted?"":"disabled"}>Confirmer l’importation (${cls.accepted} tirage${cls.accepted>1?"s":""})</button><button class="sec" id="pNo">Annuler</button></div>
+    ${msgHtml(ui.msg.pend)}</div>`;
+}
+function restoreCard(){
+  const r=ui.restore;if(!r)return"";
+  let body;
+  if(!r.ok)body=`<div class="msg err"><b>Restauration refusée.</b> La sauvegarde n’est pas fiable :</div><ul class="plain">${r.errors.slice(0,20).map(e=>`<li>${esc(e)}</li>`).join("")}</ul><p class="note">Vos tirages actuels n’ont pas été modifiés.</p><div class="row"><button class="sec" id="rNo">Fermer</button></div>`;
+  else{
+    const cls=AZ.classifyCandidates(r.draws.map((d,i)=>({line:i+1,idRaw:d.id,nums:d.n})),draws,{});
+    body=`<div class="row"><span class="pill g">✓ ${r.draws.length} tirages valides</span>${r.sets&&r.sets.length?`<span class="pill g">✓ ${r.sets.length} jeu(x) de grilles</span>`:""}<span class="pill g">✓ ${r.hasChecksum?"somme de contrôle exacte":"format ancien, sans somme de contrôle"}</span></div>
+      ${r.warnings.length?`<ul class="plain">${r.warnings.slice(0,10).map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}
+      <div class="seg" style="margin-top:10px"><button data-rmode="merge" aria-pressed="${r.mode==="merge"}">Fusionner (ajouter les tirages manquants)</button><button data-rmode="replace" aria-pressed="${r.mode==="replace"}">Remplacer tout l’historique</button></div>
+      <p class="note" style="margin:8px 0 0">${r.mode==="merge"?`${cls.accepted} tirage(s) seront ajoutés, ${cls.already} déjà présent(s) ignoré(s). Aucun tirage existant n’est supprimé.`:`L’historique actuel (${draws.length} tirages) sera remplacé par ${r.draws.length} tirages. Une sauvegarde de sécurité est créée avant.`}</p>
+      <div class="row" style="margin-top:10px"><button id="rOk">${r.mode==="merge"?"Confirmer la fusion":"Confirmer le remplacement"}</button><button class="sec" id="rNo">Annuler</button></div>`;
+  }
+  return `<div class="card" style="border-color:var(--brand)"><h2>Vérification de la sauvegarde</h2><p class="note" style="margin:0 0 8px">Fichier : ${esc(r.name||"texte collé")}</p>${body}${msgHtml(ui.msg.rest)}</div>`;
+}
+
+V.tirages=()=>{
+  const lastNum=AZ.nextNumericId(draws);
+  const rows=draws.map((d,i)=>({d,i})).reverse().map(({d,i})=>
+    `<tr><td>${esc(d.id)}</td><td class="l">${balls(d.n)}</td><td class="l">${ib(AZ.ints(d.n))}</td><td><button class="del" data-del="${i}">Supprimer</button></td></tr>`).join("");
+  const snaps=getSnaps();
+  return `<div class="card"><h2>Ajouter un tirage</h2>
+    <form id="addf" class="row" autocomplete="off" novalidate>
+      <label>Tirage<input class="id" id="a_id" value="N°${lastNum}"></label>
+      ${[1,2,3,4,5].map(k=>`<label>N${k}<input type="number" id="a_n${k}" inputmode="numeric" min="1" max="90"></label>`).join("")}
+      <button type="submit" style="align-self:flex-end">Ajouter</button></form>
+    ${sets.some(x=>!x.checks.length)?`<label class="inl" style="margin-top:10px"><input type="checkbox" id="a_chk" ${ui.chkOn===false?"":"checked"}> Contrôler mes ${sets.filter(x=>!x.checks.length).length} jeu(x) de grilles en attente avec ce tirage</label>`:""}
+    <div id="a_prev" class="note" style="margin-top:8px"></div>
+    <div id="a_msg" class="msg"></div>
+    <p class="note" style="margin:8px 0 0">Saisir les 5 numéros en ordre croissant, 2 chiffres par case : le curseur passe à la case suivante. Les intervalles se calculent seuls.</p></div>
+  ${lastCheckCard()}
+
+  <div class="card"><h2>Historique (${draws.length})</h2><div class="scroll"><table>
+    <thead><tr><th>Tirage</th><th class="l">Numéros</th><th class="l">Intervalles</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+
+  <div class="card"><h2>Importer des tirages</h2>
+    <label class="btn big" id="xlsLbl">IMPORTER UN FICHIER EXCEL (.xlsx)<input type="file" id="xlsFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <p class="note" style="margin:8px 0 0">Choisissez le fichier dans votre téléphone. Colonnes lues : N1 à N5 (en-tête reconnu) et, si présent, le numéro du tirage. Vous verrez le détail avant de confirmer.</p>
+    ${msgHtml(ui.msg.xls)}
+    <h3>Ou copier-coller</h3>
+    <p class="note" style="margin:0 0 8px">Une ligne par tirage : <code>N°1344;5;12;33;60;88</code> ou simplement <code>5 12 33 60 88</code>.</p>
+    <textarea id="imp" placeholder="N°1344;5;12;33;60;88">${esc(ui.impText||"")}</textarea>
+    <div class="row" style="margin-top:8px"><button id="doImp">Analyser avant import</button></div>
+    ${msgHtml(ui.msg.imp)}</div>
+  ${pendingCard()}
+
+  <div class="card"><h2>Sauvegarde et restauration</h2>
+    <button class="big" id="bkAll">SAUVEGARDER TOUT L’HISTORIQUE</button>
+    <p class="note" style="margin:8px 0">Crée un fichier <b>.json</b> complet (${draws.length} tirages${sets.length?" + "+sets.length+" jeu(x) de grilles":""}, avec somme de contrôle) dans vos Téléchargements.</p>
+    <div class="row"><button class="sec" id="exJson">Exporter JSON</button><button class="sec" id="exCsv">Exporter CSV</button><button class="sec" id="cpJson">Copier JSON</button><button class="sec" id="cpCsv">Copier CSV</button></div>
+    ${msgHtml(ui.msg.bk)}
+    <details ${ui.exportText?"open":""}><summary>Texte de l’export (si le téléchargement ne démarre pas, copiez-le)</summary><textarea id="expTxt" readonly>${esc(ui.exportText||"")}</textarea></details>
+    <h3>Restaurer</h3>
+    <label class="btn sec big">RESTAURER L’HISTORIQUE (fichier .json ou .csv)<input type="file" id="rFile" accept=".json,.csv,.txt,application/json,text/csv,text/plain"></label>
+    <details><summary>Ou coller le contenu d’une sauvegarde</summary><textarea id="rTxt" placeholder='{"app":"AZARAKOR-LOTO5_90", …}'></textarea><div class="row" style="margin-top:8px"><button class="sec" id="rPaste">Vérifier le texte</button></div></details>
+    <p class="note" style="margin:8px 0 0">Le contenu est contrôlé en entier avant d’être accepté. Vos tirages actuels ne sont jamais modifiés tant que vous n’avez pas confirmé.</p></div>
+  ${restoreCard()}
+
+  <div class="card"><h2>Sauvegardes de sécurité</h2>
+    <p class="note" style="margin:0 0 8px">Une copie est créée automatiquement avant toute suppression, importation, restauration ou réinitialisation (les 10 dernières sont gardées). Vos tirages ne sont jamais supprimés automatiquement.</p>
+    ${snaps.length?`<div class="scroll"><table><thead><tr><th class="l">Date</th><th class="l">Motif</th><th>Tirages</th><th></th></tr></thead><tbody>${snaps.map((s,i)=>`<tr><td class="l">${esc(fmtDate(s.t))}</td><td class="wrap">${esc(s.reason)}</td><td>${s.count}</td><td><button class="sec" data-snrest="${i}">Restaurer</button> <button class="sec" data-sndl="${i}">JSON</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Aucune sauvegarde de sécurité pour le moment.</p>'}
+    ${msgHtml(ui.msg.snap)}</div>
+  ${auditCard()}
+  <div class="card"><h2>Réinitialiser</h2>
+    ${isDiamant()?`<p class="note" style="margin:0 0 8px">Remet les 46 tirages d’origine du classeur. Une sauvegarde de sécurité de l’historique actuel est créée d’abord.</p>
+    <button class="danger" id="doReset">Rétablir les 46 tirages d’origine</button>`:`<p class="note" style="margin:0 0 8px">Vide l’historique de ${esc(GAME.name)} uniquement. Une sauvegarde de sécurité est créée d’abord. Les autres jeux ne sont pas touchés.</p>
+    <button class="danger" id="doReset">Vider l’historique de ce jeu</button>`}${msgHtml(ui.msg.reset)}</div>`;
+};
+
+V.frequences=()=>{
+  const f=M.freqs(),max=Math.max(1,...f.t);
+  let list=[...Array(89).keys()].map(i=>i+1);
+  const comp=[...list].sort((a,b)=>f.t[b]-f.t[a]),rk={};
+  comp.forEach((v,i)=>{rk[v]=(i>0&&f.t[comp[i-1]]===f.t[v])?rk[comp[i-1]]:i+1});
+  if(ui.freqHide)list=list.filter(v=>f.t[v]>0);
+  if(ui.freqSort==="freq")list.sort((a,b)=>f.t[b]-f.t[a]||a-b);
+  return scopeHist+`<div class="card"><h2>Fréquence de chaque intervalle (1 à 89)</h2>
+    <div class="row"><div class="seg"><button data-fs="num" aria-pressed="${ui.freqSort==="num"}">Par valeur</button><button data-fs="freq" aria-pressed="${ui.freqSort==="freq"}">Par fréquence</button></div>
+    <label class="inl"><input type="checkbox" id="fh" ${ui.freqHide?"checked":""}> Masquer les intervalles jamais sortis</label></div>
+    <div class="scroll"><table><thead><tr><th>Intervalle</th><th>Total</th><th>I1</th><th>I2</th><th>I3</th><th>I4</th><th>Rang</th></tr></thead><tbody>
+    ${list.map(v=>`<tr><td>${v}</td><td class="bar" style="--w:${f.t[v]/max*100}%"><b>${f.t[v]}</b></td>${[0,1,2,3].map(k=>`<td>${f.pos[k][v]}</td>`).join("")}<td>${rk[v]}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+};
+V.associations=()=>{
+  const k=ui.pair,a=AZ.PAIRS[k][0],b=AZ.PAIRS[k][1],rows=M.assoc(k);
+  return scopeHist+`<div class="card"><h2>Associations entre deux intervalles</h2>
+    <div class="seg">${PAIR_NAMES.map((n,i)=>`<button data-pair="${i}" aria-pressed="${ui.pair===i}">${n}</button>`).join("")}</div>
+    <p class="note" style="margin:10px 0 0">${rows.length} paires différentes observées. Toutes les paires de l’historique sont comptées, y compris celles des nouveaux tirages.</p>
+    <div class="scroll"><table><thead><tr><th>I${a+1}</th><th>I${b+1}</th><th>Occurrences</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${r.x}</td><td>${r.y}</td><td>${r.c}</td></tr>`).join("")}</tbody></table></div></div>`;
+};
+V.structures=()=>{
+  const r=M.ranked(),rows=r.slice(0,ui.structN);
+  return scopeHist+`<div class="card"><h2>Classement des structures d’intervalles</h2>
+    <p class="note" style="margin:0 0 8px">Le soutien est la somme des occurrences des 6 associations (I1-I2, I1-I3, I1-I4, I2-I3, I2-I4, I3-I4) d’une structure dans l’historique.</p>
+    <div class="seg">${[10,20,30,r.length].map(n=>`<button data-sn="${n}" aria-pressed="${ui.structN===n}">${n===r.length?"Toutes ("+n+")":n}</button>`).join("")}</div>
+    <div class="scroll"><table><thead><tr><th>Rang</th><th class="l">Intervalles</th><th>Occ.</th><th>Soutien</th><th class="l">Dernier tirage</th><th class="l">Numéros</th></tr></thead><tbody>
+    ${rows.map((e,i)=>`<tr><td>${i+1}</td><td class="l">${ib(e.s)}</td><td>${e.occ}</td><td><b>${e.sup}</b></td><td class="l">${esc(e.last.id)}</td><td class="l">${balls(e.last.n)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+};
+V.reduction=()=>{
+  const g=M.red(ui.redN),chk=AZ.validateGrids(g,ui.redN);
+  return scopeHist+`<div class="card"><h2>Réduction des grilles</h2>
+    <p class="note" style="margin:0 0 8px">Les grilles sont construites en suivant le classement des structures : chaque structure I1-I2-I3-I4 est déclinée avec les numéros de départ 1, 2, 3… jusqu’à 90 − (I1+I2+I3+I4).</p>
+    <div class="seg">${SIZES.map(n=>`<button data-rn="${n}" aria-pressed="${ui.redN===n}">${n} grilles</button>`).join("")}</div>
+    ${checksHtml(chk)}
+    <div class="scroll"><table><thead><tr><th>Grille</th><th>Rang struct.</th><th class="l">Intervalles</th><th>Soutien</th><th>Départ</th><th class="l">Numéros</th></tr></thead><tbody>
+    ${g.map((x,i)=>`<tr><td>${i+1}</td><td>${x.rank}</td><td class="l">${ib(x.s)}</td><td>${x.sup}</td><td>${x.n[0]}</td><td class="l">${balls(x.n)}</td></tr>`).join("")}</tbody></table></div></div>`;
+};
+V.optimisation=()=>{
+  const rows=M.opt(50);
+  const wl=[["max","Meilleur score (match max)"],["c2","Tirages avec 2+"],["c3","Tirages avec 3+"],["c4","Tirages avec 4+"],["c5","Tirages avec 5/5"],["sup","Soutien structure"]];
+  return scopeHist+`<div class="card"><h2>Optimisation des 50 grilles</h2>
+    <p class="note" style="margin:0 0 8px">Les 50 grilles viennent des structures les mieux classées. Chaque grille est comparée à tous les tirages enregistrés, y compris ceux qui ont servi à la construire, puis notée selon les poids ci-dessous.</p>
+    <div class="row">${wl.map(([k,l])=>`<label>${l}<input type="number" min="0" step="1" data-w="${k}" value="${weights[k]}" style="width:100%"></label>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><button class="sec" id="wReset">Poids d’origine</button></div>
+    <div class="scroll"><table><thead><tr><th>Rang</th><th>Grille</th><th class="l">Numéros</th><th>Soutien</th><th>Max</th><th>2+</th><th>3+</th><th>4+</th><th>5/5</th><th>Score</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.idx}</td><td class="l">${balls(r.g.n)}</td><td>${r.sup}</td><td>${r.bt.max}</td><td>${r.bt.c2}</td><td>${r.bt.c3}</td><td>${r.bt.c4}</td><td>${r.bt.c5}</td><td><b>${r.score}</b></td></tr>`).join("")}</tbody></table></div></div>
+  <div class="warn">Un score élevé ne dit pas qu’une grille a plus de chances de sortir. Il mesure ce qu’elle aurait obtenu sur des tirages déjà passés, dont elle est tirée. Pour une évaluation honnête, voir « Test chronologique » et « Hasard ».</div>`;
+};
+V.generateur=()=>{
+  const s=ui.genInts.map(x=>Math.max(1,x|0)),sum=s[0]+s[1]+s[2]+s[3],maxStart=90-sum,rows=[];
+  for(let st=1;st<=Math.min(maxStart,200);st++){const g=[st];s.forEach(x=>g.push(g[g.length-1]+x));rows.push(g)}
+  const sel=M.sel(ui.autoN),selGrids=sel.map(r=>r.g),chk=AZ.validateGrids(selGrids,ui.autoN),mchk=AZ.validateGrids(rows);
+  return `<div class="scope hist"><b>OUTIL</b> · construit des grilles à partir de structures observées dans le passé. Ce n’est pas une prévision.</div>
+  <div class="card"><h2>Générateur à partir des intervalles</h2>
+    <p class="note" style="margin:0 0 8px">Choisissez les 4 intervalles. L’application construit toutes les grilles possibles, du numéro de départ 1 jusqu’au départ maximum.</p>
+    <div class="row">${[0,1,2,3].map(k=>`<label>I${k+1}<input type="number" min="1" max="89" inputmode="numeric" data-gi="${k}" value="${ui.genInts[k]}"></label>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><span class="pill">Somme ${sum}</span><span class="pill ${maxStart>=1?"g":"w"}">${maxStart>=1?"Départ maximum "+maxStart:"Somme trop grande (max 89)"}</span><span class="pill">${Math.max(0,maxStart)} grille(s)</span></div>
+    ${rows.length?checksHtml(mchk)+`<div class="scroll"><table><thead><tr><th>Départ</th><th class="l">Numéros</th></tr></thead><tbody>${rows.map(g=>`<tr><td>${g[0]}</td><td class="l">${balls(g)}</td></tr>`).join("")}</tbody></table></div>`:""}</div>
+  <div class="card"><h2>Sélection automatique</h2>
+    <p class="note" style="margin:0 0 8px">Les grilles les mieux notées par l’optimisation. Jusqu’à 50 grilles : les 50 grilles de l’onglet Optimisation ; pour 90 et 180 : les 90 ou 180 premières grilles de la réduction, classées par score.</p>
+    <div class="seg">${SIZES.map(n=>`<button data-an="${n}" aria-pressed="${ui.autoN===n}">${n} grilles</button>`).join("")}</div>
+    ${checksHtml(chk)}
+    <div class="scroll"><table><thead><tr><th>Rang</th><th>Grille</th><th class="l">Numéros</th><th>Soutien</th><th>Max</th><th>2+</th></tr></thead><tbody>
+    ${sel.map((r,i)=>`<tr><td>${i+1}</td><td>${r.idx}</td><td class="l">${balls(r.g.n)}</td><td>${r.sup}</td><td>${r.bt.max}</td><td>${r.bt.c2}</td></tr>`).join("")}</tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="sec" id="gCopy">Copier les grilles</button><button class="sec" id="gCsv">Exporter CSV</button></div>
+    ${msgHtml(ui.msg.gen)}
+    <div style="margin-top:14px"><button class="big" id="gSave">Enregistrer ces ${ui.autoN} grilles pour le prochain tirage (N°${AZ.nextNumericId(draws)})</button>
+    <p class="note" style="margin:8px 0 0">Fige ces grilles dans « Mes grilles ». Quand vous saisirez le tirage, elles seront contrôlées automatiquement.</p>${msgHtml(ui.msg.gsave)}</div>
+    <details ${ui.exportText&&ui.exportFrom==="gen"?"open":""}><summary>Texte de l’export</summary><textarea id="gTxt" readonly>${ui.exportFrom==="gen"?esc(ui.exportText):""}</textarea></details></div>
+  ${disclaimer}`;
+};
+V.mesgrilles=()=>{
+  const intro='<div class="scope hist"><b>OUTIL</b> · enregistrez les grilles que vous jouez, puis contrôlez-les avec le tirage réel. L’application compte seulement les numéros trouvés.</div>';
+  if(!sets.length)return intro+`<div class="card"><h2>Mes grilles</h2>
+    <p class="note" style="margin:0">Aucun jeu de grilles enregistré. Dans <a href="#generateur">Générateur</a>, choisissez 10 à 180 grilles puis touchez « Enregistrer ces grilles pour le prochain tirage ». Quand vous saisirez le tirage dans l’onglet Tirages, vos grilles seront contrôlées automatiquement.</p></div>`;
+  const opts=draws.map((d,i)=>`<option value="${i}" ${i===draws.length-1?"selected":""}>${esc(d.id)} · ${d.n.join("-")}</option>`).reverse().join("");
+  return intro+[...sets].reverse().map(s=>{
+    const last=s.checks[s.checks.length-1],res=last?AZ.checkGrids(s.grids,last.n):null;
+    const rows=(res?[...res.rows].sort((a,b)=>b.count-a.count||a.idx-b.idx):s.grids.map((g,i)=>({idx:i+1,n:g,hits:[],count:0})));
+    const status=res?(res.winners?`<span class="pill g">${res.winners} grille${res.winners>1?"s":""} 5/5</span>`:`<span class="pill">Meilleur : ${res.best}/5</span>`):'<span class="pill w">En attente</span>';
+    return `<div class="card setcard ${res&&res.winners?"win":""}"><h2>${esc(s.label)} ${status}</h2>
+      <p class="note" style="margin:0">Créé le ${esc(fmtDate(s.createdAt))} · prévu pour ${esc(s.forDraw||"?")} · construit sur ${s.historyCount} tirages</p>
+      ${res?`<div class="row" style="margin-top:10px"><span class="note">${esc(last.drawId)}</span>${balls(last.n)}</div><div class="row" style="margin-top:8px">${tierPills(res.tiers)}</div>`:""}
+      ${s.checks.length>1?`<p class="note" style="margin:8px 0 0">Contrôles : ${s.checks.map(c=>esc(c.drawId)+" (meilleur "+c.best+"/5)").join(" · ")}</p>`:""}
+      <details ${res?"open":""}><summary>${res?"Grilles classées par numéros trouvés":"Voir les "+s.grids.length+" grilles"}</summary>
+        <div class="scroll"><table><thead><tr><th>Grille</th><th class="l">Numéros${res?" (trouvés en couleur)":""}</th>${res?"<th>Trouvés</th>":""}</tr></thead><tbody>
+        ${rows.map(r=>`<tr><td>${r.idx}</td><td class="l">${res?ballsHit(r.n,r.hits):balls(r.n)}</td>${res?`<td><b>${r.count}/5</b></td>`:""}</tr>`).join("")}</tbody></table></div></details>
+      <div class="row" style="margin-top:12px"><select id="ck_${s.id}" aria-label="Tirage à utiliser">${opts}</select>
+        <button data-ck="${s.id}">${res?"Contrôler avec un autre tirage":"Contrôler avec ce tirage"}</button>
+        <button class="sec" data-scopy="${s.id}">Copier</button><button class="del" data-sdel="${s.id}">Supprimer</button></div>
+      ${msgHtml(ui.msg["set_"+s.id])}</div>`;
+  }).join("")+'<div class="warn">Contrôler vos grilles ne les rend pas plus susceptibles de gagner : c’est un simple relevé après le tirage. Chaque tirage est indépendant des précédents.</div>';
+};
+V.tests=()=>{
+  const W=effW(),res=M.chrono(W,ui.N),n=res.length,c=k=>res.filter(r=>r.max>=k).length,mean=n?res.reduce((a,r)=>a+r.max,0)/n:0,lk=M.leak(W,ui.N);
+  return scopeOos+`<div class="card"><h2>Test chronologique</h2>
+    <p class="note" style="margin:0 0 8px">Pour chaque tirage testé, les grilles sont construites avec les seules structures de la fenêtre d’apprentissage qui le précède. Le tirage testé et les suivants ne servent jamais à construire ses grilles.</p>
+    <div class="row"><label>Tirages d’apprentissage<input type="number" id="tW" min="3" max="${Math.max(3,draws.length-1)}" value="${W}"></label>
+    <label>Grilles par test<input type="number" id="tN" min="1" max="500" value="${ui.N}"></label></div>
+    <div class="row" style="margin-top:10px"><span class="pill ${lk.ok?"g":"r"}">${lk.ok?"✓ Contrôle d’étanchéité réussi ("+lk.checked+"/"+lk.checked+" tests)":"✗ Fuite détectée sur "+lk.leaks.join(", ")}</span></div>
+    <p class="note" style="margin:6px 0 0">Contrôle automatique : le tirage testé et tous les suivants sont remplacés par d’autres valeurs ; les grilles doivent rester identiques.</p></div>
+  <div class="card"><div class="grid">
+    <div class="stat"><b>${n}</b><span>tirages testés</span></div>
+    <div class="stat"><b>${c(2)}</b><span>avec un match ≥ 2</span></div>
+    <div class="stat"><b>${c(3)}</b><span>avec un match ≥ 3</span></div>
+    <div class="stat"><b>${c(4)}</b><span>avec un match ≥ 4</span></div>
+    <div class="stat"><b>${c(5)}</b><span>avec 5/5</span></div>
+    <div class="stat"><b>${mean.toFixed(2)}</b><span>match max moyen</span></div></div>
+    <div class="scroll"><table><thead><tr><th>Tirage testé</th><th class="l">Numéros sortis</th><th>Apprentissage</th><th>Grilles</th><th>Max</th><th>2+</th><th>3+</th><th>4+</th><th>5/5</th></tr></thead><tbody>
+    ${res.map(r=>`<tr><td>${esc(r.t.id)}</td><td class="l">${balls(r.t.n)}</td><td>${esc(r.from)} à ${esc(r.to)}</td><td>${r.count}</td><td><b>${r.max}</b></td><td>${r.c2}</td><td>${r.c3}</td><td>${r.c4}</td><td>${r.c5}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="warn">Petit échantillon : ce test exploratoire ne démontre aucun pouvoir de prévision. Comparez-le au hasard dans l’onglet « Hasard ».</div>`;
+};
+V.hasard=()=>{
+  const W=effW(),res=M.chrono(W,ui.N),n=res.length,h=ui.haz;
+  const fx=(o,f,d)=>o[f].mean.toFixed(d)+" ± "+o[f].sd.toFixed(d);
+  let out="";
+  if(h){
+    const m=h.matched,s=h.sr;
+    out=`<div class="card"><h2>Résultats</h2>
+    <p class="note" style="margin:0 0 8px">Graine ${h.seed} · ${h.R} répétitions · ${h.tests} tirages testés · le hasard reçoit, pour chaque tirage, le même nombre de grilles que SR. Les mêmes paramètres donnent exactement les mêmes résultats.</p>
+    <div class="scroll"><table><thead><tr><th class="l">Méthode</th><th>Max ≥ 2</th><th>Max ≥ 3</th><th>Max ≥ 4</th><th>Max = 5</th><th>Moy. max</th></tr></thead><tbody>
+    <tr><td class="l">SR-I5/90 (${ui.N} grilles)</td><td>${s.n2}</td><td>${s.n3}</td><td>${s.n4}</td><td>${s.n5}</td><td>${s.mean.toFixed(3)}</td></tr>
+    <tr><td class="l">Hasard, même nombre de grilles<br><span class="note">moyenne ± écart-type</span></td><td>${fx(m,"n2",2)}</td><td>${fx(m,"n3",2)}</td><td>${fx(m,"n4",2)}</td><td>${fx(m,"n5",2)}</td><td>${fx(m,"mean",3)}</td></tr>
+    <tr><td class="l">Part des tirages au hasard qui font au moins aussi bien que SR</td>${["n2","n3","n4","n5"].map(f=>`<td>${s[f]===0?"—":(m[f].p*100).toFixed(1)+" %"}</td>`).join("")}<td>${(m.mean.p*100).toFixed(1)} %</td></tr></tbody></table></div>
+    <p class="note" style="margin:6px 0 0">« — » : SR n’atteint pas ce niveau, la comparaison n’a pas de sens (le hasard fait toujours « au moins 0 »).</p>
+    <h3>Références : lots aléatoires de taille fixe</h3>
+    <div class="scroll"><table><thead><tr><th class="l">Taille du lot</th><th>Max ≥ 2</th><th>Max ≥ 3</th><th>Max ≥ 4</th><th>Max = 5</th><th>Moy. max</th></tr></thead><tbody>
+    ${h.extra.map(e=>`<tr><td class="l">Hasard (${e.k} grilles)</td><td>${e.n2.mean.toFixed(2)}</td><td>${e.n3.mean.toFixed(2)}</td><td>${e.n4.mean.toFixed(2)}</td><td>${e.n5.mean.toFixed(2)}</td><td>${e.mean.mean.toFixed(3)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2>Limites statistiques</h2><ul class="plain">
+      <li>Échantillon réduit : ${h.tests} tirages testés. Les écarts observés peuvent venir du simple hasard.</li>
+      <li>La dernière ligne indique la part des simulations au hasard qui égalent ou dépassent SR. Une valeur élevée (par exemple au-dessus de 5 %) signifie que SR n’est pas distinguable du hasard.</li>
+      <li>Ces pourcentages ne sont pas corrigés des comparaisons multiples : plusieurs seuils (≥ 2, ≥ 3, ≥ 4, 5/5) sont comparés à la fois, et essayer plusieurs réglages (apprentissage, nombre de grilles) augmente le risque de conclure à tort.</li>
+      <li>Les tirages futurs sont indépendants des tirages passés : aucune méthode fondée sur l’historique ne peut prédire ni garantir un gain.</li></ul></div>`;
+  }
+  return scopeOos+`<div class="card"><h2>Comparateur hasard</h2>
+    <p class="note" style="margin:0 0 8px">Compare SR-I5/90 (test chronologique : ${W} tirages d’apprentissage, ${ui.N} grilles) à des lots de grilles tirées au hasard, en nombre identique, avec une simulation reproductible : une même graine redonne les mêmes résultats.</p>
+    <div class="row"><label>Graine<input type="number" id="hSeed" value="${ui.seed}" style="width:110px"></label><label>Répétitions<input type="number" id="hR" min="20" max="2000" value="${ui.R}" style="width:90px"></label></div>
+    <div class="row" style="margin-top:10px"><button id="runHaz" ${n?"":"disabled"}>Lancer la simulation</button><span id="hz_msg" class="msg"></span></div></div>
+  ${out}
+  <div class="warn">Si SR donne des résultats proches du hasard de même taille, ses grilles n’apportent pas d’avantage mesurable. Rien ici n’est une prévision ni un gain garanti.</div>`;
+};
+
+/* ---------- jeux : sélecteur, vue d'ensemble, sauvegarde globale ---------- */
+const GATE=new Set(["accueil","frequences","associations","structures","reduction","optimisation","generateur","tests","hasard"]);
+function lowCard(){
+  return `<div class="card"><h2>${esc(GAME.name)} : pas encore assez de tirages</h2>
+    <p class="note" style="margin:0 0 8px">${draws.length?draws.length+" tirage(s) enregistré(s)":"Aucun tirage enregistré"} pour ce jeu. Il en faut au moins <b>${NEED}</b> pour calculer les analyses (fréquences, associations, structures, grilles, tests).</p>
+    <p class="note" style="margin:0 0 10px">Ajoutez les tirages de <b>${esc(GAME.name)}</b> uniquement : saisie rapide, copier-coller ou import Excel, dans l’onglet Tirages. Les autres jeux ne sont jamais mélangés avec celui-ci.</p>
+    <a class="btn" href="#tirages">Aller à Tirages</a></div>`;
+}
+function renderGameBar(){
+  const sel=$("gameSel");
+  sel.innerHTML=DAYS.map(d=>`<optgroup label="${d}">${GAMES.filter(g=>g.day===d).map(g=>`<option value="${g.id}" ${g.id===GAME.id?"selected":""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("");
+  $("gameInfo").textContent=draws.length+" tirage"+(draws.length>1?"s":"");
+}
+function makeAllJson(){
+  const games={};
+  GAMES.forEach(g=>{const p=peekGame(g.id);if(p.draws.length)games[g.id]=JSON.parse(AZ.makeBackupJson(p.draws,VERSION,undefined,p.sets,g))});
+  return JSON.stringify({app:AZ.APP_NAME,format:"all-games-1",version:VERSION,exportedAt:new Date().toISOString(),games:games},null,1);
+}
+function parseAllJson(text){
+  let o;try{o=JSON.parse(text)}catch(e){return{ok:false,errors:["Ce fichier n’est pas un JSON valide."]}}
+  if(!o||o.app!==AZ.APP_NAME||o.format!=="all-games-1"||!o.games||typeof o.games!=="object")return{ok:false,errors:["Ce n’est pas une sauvegarde de tous les jeux."]};
+  const items=[],warnings=[];
+  Object.keys(o.games).forEach(id=>{
+    const gm=GAMES_BY_ID[id];if(!gm){warnings.push("Jeu inconnu ignoré : "+id);return}
+    const r=AZ.parseBackupJson(JSON.stringify(o.games[id])),errors=r.errors.slice();
+    if(r.ok&&r.game&&r.game.id!==id)errors.push("Les tirages de cette entrée portent le nom d’un autre jeu : refusés.");
+    const ok=!errors.length&&r.ok;
+    const have=peekGame(id).draws,cls=ok?AZ.classifyCandidates(r.draws.map((d,i)=>({line:i+1,idRaw:d.id,nums:d.n})),have,{}):null;
+    items.push({id:id,name:gm.name,ok:ok,errors:errors,warnings:r.warnings,draws:ok?r.draws:[],sets:ok?(r.sets||[]):[],fresh:cls?cls.accepted:0,already:cls?cls.already:0});
+  });
+  if(!items.length)return{ok:false,errors:["Aucun jeu dans ce fichier."]};
+  return{ok:true,items:items,warnings:warnings};
+}
+function applyAllRestore(){
+  const g=ui.gRestore;if(!g||!g.ok)return;
+  const orig=GAME.id;let added=0,setsAdded=0;const fail=[];
+  g.items.filter(x=>x.ok).forEach(x=>{
+    switchGame(x.id);
+    const cls=AZ.classifyCandidates(x.draws.map((d,i)=>({line:i+1,idRaw:d.id,nums:d.n})),draws,{});
+    const add=cls.rows.filter(r=>r.status==="ok").map(r=>({id:r.id,n:r.n}));
+    if(add.length){const r=commit(draws.concat(add),{snapshot:"avant restauration de tous les jeux"});if(!r.ok){fail.push(x.name);return}added+=add.length}
+    const addS=x.sets.filter(s=>!sets.some(y=>y.id===s.id));
+    if(addS.length){const r=commitSets(sets.concat(addS));if(r.ok)setsAdded+=addS.length}
+  });
+  switchGame(orig);
+  ui.msg.all=fail.length?{kind:"err",text:"Restauration partielle : échec pour "+fail.join(", ")+". Les autres jeux ont été fusionnés."}:{kind:"ok",text:"Restauration terminée : "+added+" tirage(s) et "+setsAdded+" jeu(x) de grilles ajoutés. Aucun tirage existant n’a été supprimé."};
+  render();
+}
+V.jeux=()=>{
+  const intro='<div class="scope hist"><b>JEUX</b> · chaque jeu a son propre historique, ses analyses et ses grilles. Rien n’est jamais mélangé entre deux jeux.</div>';
+  const days=DAYS.map(d=>`<div class="card"><h2>${d}</h2>${GAMES.filter(g=>g.day===d).map(g=>{
+    const p=peekGame(g.id),last=p.draws[p.draws.length-1],cur=g.id===GAME.id;
+    return `<div class="dayrow"><div class="nm"><b>${esc(g.name)}</b>${cur?' <span class="pill g">ouvert</span>':""}<div class="note">${p.draws.length?p.draws.length+" tirage"+(p.draws.length>1?"s":"")+" · dernier "+esc(last.id):"aucun tirage"}${p.sets.length?" · "+p.sets.length+" jeu(x) de grilles":""}</div></div>
+      <button class="${cur?"sec":""}" data-game="${g.id}">${cur?"Continuer":"Ouvrir"}</button></div>`}).join("")}</div>`).join("");
+  const g=ui.gRestore;let rc="";
+  if(g){
+    rc=!g.ok?`<div class="msg err"><b>Restauration refusée.</b></div><ul class="plain">${g.errors.map(e=>`<li>${esc(e)}</li>`).join("")}</ul><div class="row"><button class="sec" id="grNo">Fermer</button></div>`
+    :`<ul class="plain">${g.items.map(x=>`<li><b>${esc(x.name)}</b> : ${x.ok?`✓ ${x.draws.length} tirages valides, ${x.fresh} à ajouter, ${x.already} déjà présent(s)${x.sets.length?", "+x.sets.length+" jeu(x) de grilles":""}`:"✗ refusé — "+esc(x.errors.slice(0,2).join(" "))}</li>`).join("")}</ul>
+      ${g.warnings.length?`<ul class="plain">${g.warnings.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+      <p class="note">Fusion uniquement : les tirages manquants sont ajoutés jeu par jeu, rien n’est supprimé, une copie de sécurité est créée avant pour chaque jeu modifié.</p>
+      <div class="row"><button id="grOk" ${g.items.some(x=>x.ok)?"":"disabled"}>Confirmer la fusion</button><button class="sec" id="grNo">Annuler</button></div>`;
+    rc=`<div class="card" style="border-color:var(--brand)"><h2>Vérification de la sauvegarde globale</h2>${rc}</div>`;
+  }
+  return intro+days+`<div class="card"><h2>Sauvegarde de tous les jeux</h2>
+    <button class="big" id="bkGames">SAUVEGARDER TOUS LES JEUX</button>
+    <p class="note" style="margin:8px 0">Un seul fichier .json contenant l’historique et les grilles enregistrées de chaque jeu (les jeux vides sont omis), avec une somme de contrôle par jeu.</p>
+    ${msgHtml(ui.msg.all)}
+    <label class="btn sec big">RESTAURER TOUS LES JEUX (fichier .json)<input type="file" id="grFile" accept=".json,application/json,text/plain"></label>
+    <details ${ui.exportText&&ui.exportFrom==="games"?"open":""}><summary>Texte de l’export (si le téléchargement ne démarre pas, copiez-le)</summary><textarea id="grTxt" readonly>${ui.exportFrom==="games"?esc(ui.exportText):""}</textarea></details></div>`+rc;
+};
+
+/* ---------- navigation ---------- */
+function route(){const h=(location.hash||"").replace("#","");return V[h]?h:"accueil"}
+$("gameSel").addEventListener("change",e=>{if(switchGame(e.target.value))render()});
+function render(){
+  const r=route();
+  $("tabs").innerHTML=TABS.map(t=>typeof t==="string"?`<span class="sep">${t}</span>`:`<a href="#${t[0]}" ${t[0]===r?'aria-current="page"':""}>${t[1]}</a>`).join("");
+  let al="";
+  if(!storage.ok)al+=`<div class="bar-alert err" role="alert">⚠ Enregistrement local en échec (${esc(storage.error)}). Vos tirages ne sont pas conservés sur cet appareil : exportez une sauvegarde (onglet Tirages).</div>`;
+  if(draws.length>=NEED&&draws.length<FEW)al+=`<div class="bar-alert info">${esc(GAME.name)} : seulement ${draws.length} tirages. Les analyses et les tests sont peu fiables avec un si petit historique.</div>`;
+  if(storage.note)al+=`<div class="bar-alert info">${esc(storage.note)}</div>`;
+  $("alerts").innerHTML=al;
+  const gated=draws.length<NEED&&GATE.has(r);
+  $("view").innerHTML=gated?lowCard():V[r]();
+  $("ver").textContent=VERSION;
+  renderGameBar();
+  bind(gated?"":r);
+  const cur=document.querySelector("nav.tabs [aria-current]");if(cur&&cur.scrollIntoView)cur.scrollIntoView({inline:"center",block:"nearest"});
+}
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+
+/* ---------- import / restauration ---------- */
+function setPending(label,cands,sheets,sheetName){ui.pending={label:label};ui.pendingCands=cands;ui.pendSheets=sheets||null;ui.pendSheet=sheetName||null;ui.msg.pend=null}
+async function loadXlsx(file){
+  ui.msg.xls={kind:"",text:"Lecture du fichier…"};ui.pending=null;render();
+  try{
+    if(!/\.xlsx$/i.test(file.name))throw new Error("Choisissez un fichier .xlsx. Les anciens fichiers .xls ne sont pas pris en charge : enregistrez-le au format .xlsx dans Excel.");
+    if(file.size>10*1024*1024)throw new Error("Fichier trop volumineux (10 Mo maximum).");
+    const wb=await X.read(await file.arrayBuffer());
+    ui.xlsSheets=wb.sheets;
+    const sh=AZ.pickSheet(wb.sheets);
+    const cands=AZ.sheetToCandidates(sh);
+    if(!cands.length)throw new Error("Aucune ligne de tirage reconnue dans la feuille « "+sh.name+" ».");
+    setPending("fichier Excel « "+file.name+" »",cands,wb.sheets.map(s=>s.name),sh.name);
+    ui.msg.xls={kind:"ok",text:"Fichier lu : "+cands.length+" ligne(s) analysée(s). Vérifiez ci-dessous puis confirmez."};
+  }catch(e){ui.msg.xls={kind:"err",text:"Importation impossible : "+(e&&e.message||e)};ui.pending=null}
+  render();
+}
+function confirmPending(){
+  const cls=AZ.classifyCandidates(ui.pendingCands,draws,{sort:ui.pendSort});
+  const add=cls.rows.filter(r=>r.status==="ok").map(r=>({id:r.id,n:r.n}));
+  if(!add.length){ui.msg.pend={kind:"err",text:"Aucun tirage à importer."};render();return}
+  const r=commit(draws.concat(add),{snapshot:"avant importation ("+ui.pending.label+")",okMsg:add.length+" tirage(s) importé(s). Total : "+(draws.length+add.length)+"."});
+  if(r.ok||r.memoryOnly){ui.pending=null;ui.pendingCands=null;ui.msg.xls={kind:r.ok?"ok":"err",text:r.ok?add.length+" tirage(s) importé(s). "+cls.refused+" refusé(s), "+cls.already+" déjà enregistré(s).":r.error};ui.msg.imp=null;ui.impText=""}
+  else ui.msg.pend={kind:"err",text:r.error};
+  render();
+}
+function startRestoreText(text,name){
+  const t=String(text||"").trim();
+  if(!t){ui.msg.bk={kind:"err",text:"Rien à vérifier : le contenu est vide."};render();return}
+  if(t[0]!=="{"&&t[0]!=="["){
+    const cands=AZ.parseTextLines(text);
+    if(!cands.length){ui.msg.bk={kind:"err",text:"Aucune ligne de tirage reconnue dans ce fichier."};render();return}
+    setPending("fichier CSV/texte « "+(name||"texte collé")+" »",cands);ui.restore=null;
+    ui.msg.bk={kind:"ok",text:"Fichier CSV/texte détecté : vérification avant importation ci-dessous."};render();return;
+  }
+  try{const o=JSON.parse(t);if(o&&o.format==="all-games-1"){ui.msg.bk={kind:"err",text:"Ceci est une sauvegarde de TOUS les jeux. Utilisez l’onglet Jeux > RESTAURER TOUS LES JEUX."};render();return}}catch(e){}
+  const r=AZ.parseBackupJson(t);
+  if(r.ok&&r.game&&r.game.id!==GAME.id){r.ok=false;r.draws=[];r.errors=["Cette sauvegarde appartient au jeu « "+(r.game.name||r.game.id)+" », mais le jeu ouvert est « "+GAME.name+" ». Changez de jeu (onglet Jeux) puis recommencez : les historiques ne sont jamais mélangés."]}
+  else if(r.ok&&!r.game&&!isDiamant())r.warnings.push("Cette sauvegarde ne précise pas à quel jeu elle appartient : vérifiez qu’elle est bien celle de "+GAME.name+".");
+  let hasChecksum=false;try{const o=JSON.parse(t);hasChecksum=!Array.isArray(o)&&o.checksum!==undefined}catch(e){}
+  ui.restore=Object.assign({},r,{name:name,mode:"merge",hasChecksum:hasChecksum});ui.pending=null;ui.msg.rest=null;ui.msg.bk=null;render();
+}
+function confirmRestore(){
+  const r=ui.restore;if(!r||!r.ok)return;
+  let res;
+  if(r.mode==="replace")res=commit(copyDraws(r.draws),{snapshot:"avant restauration (remplacement)",okMsg:"Historique restauré : "+r.draws.length+" tirages."});
+  else{
+    const cls=AZ.classifyCandidates(r.draws.map((d,i)=>({line:i+1,idRaw:d.id,nums:d.n})),draws,{});
+    const add=cls.rows.filter(x=>x.status==="ok").map(x=>({id:x.id,n:x.n}));
+    res=commit(draws.concat(add),{snapshot:"avant restauration (fusion)",okMsg:"Fusion terminée : "+add.length+" tirage(s) ajouté(s)."});
+  }
+  if((res.ok||res.memoryOnly)&&r.sets&&r.sets.length){const addS=r.sets.filter(x=>!sets.some(y=>y.id===x.id));if(addS.length)commitSets(sets.concat(addS),addS.length+" jeu(x) de grilles restauré(s).")}
+  if(res.ok||res.memoryOnly){ui.restore=null;ui.msg.bk={kind:res.ok?"ok":"err",text:res.ok?"Restauration terminée. Total : "+draws.length+" tirages.":res.error}}
+  else ui.msg.rest={kind:"err",text:res.error};
+  render();
+}
+function readText(file){return new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result));fr.onerror=()=>ko(new Error("Lecture impossible"));fr.readAsText(file)})}
+
+/* ---------- liaisons ---------- */
+function bind(r){
+  if(r==="jeux"){
+    qa("[data-game]").forEach(b=>b.addEventListener("click",()=>{
+      switchGame(b.dataset.game);const to=draws.length<NEED?"tirages":"accueil";
+      if(location.hash==="#"+to)render();else location.hash=to;
+    }));
+    $("bkGames").addEventListener("click",()=>{
+      const t=makeAllJson(),name="azarakor-tous-les-jeux_"+stamp()+".json",ok=saveFile(name,"application/json",t);
+      ui.exportFrom="games";ui.msg.all={kind:ok?"ok":"err",text:ok?"Sauvegarde globale préparée : "+name+". Cherchez-la dans Téléchargements. Sinon, copiez le texte ci-dessous.":"Téléchargement impossible : copiez le texte ci-dessous."};render();
+    });
+    $("grFile").addEventListener("change",async e=>{
+      const fl=e.target.files&&e.target.files[0];if(!fl)return;
+      try{if(fl.size>16*1024*1024)throw new Error("Fichier trop volumineux.");ui.gRestore=parseAllJson(await readText(fl))}
+      catch(err){ui.gRestore={ok:false,errors:["Lecture impossible : "+err.message]}}
+      render();
+    });
+    if($("grOk"))$("grOk").addEventListener("click",applyAllRestore);
+    if($("grNo"))$("grNo").addEventListener("click",()=>{ui.gRestore=null;render()});
+  }
+  if(r==="tirages"){
+    const f=[1,2,3,4,5];
+    const preview=()=>{
+      const n=f.map(k=>parseInt($("a_n"+k).value,10)),p=$("a_prev");
+      if(n.some(isNaN)){p.textContent="";return}
+      const e=AZ.validateNumbers(n);
+      p.innerHTML=e.length?'<span style="color:var(--bad)">'+esc(e.join(" "))+'</span>':'Intervalles : '+ib(AZ.ints(n))+' · I1+I2+I3+I4 = '+AZ.ints(n).reduce((a,b)=>a+b,0)+' = N5−N1';
+    };
+    if($("a_chk"))$("a_chk").addEventListener("change",e=>{ui.chkOn=e.target.checked});
+    f.forEach(k=>{
+      const el=$("a_n"+k);
+      el.addEventListener("focus",()=>{try{el.select()}catch(e){}});
+      el.addEventListener("input",()=>{
+        if(el.value.length>2)el.value=el.value.slice(0,2);
+        if(el.value.length===2){const nx=k<5?$("a_n"+(k+1)):document.querySelector("#addf button[type=submit]");if(nx)nx.focus()}
+        preview();
+      });
+    });
+    $("addf").addEventListener("submit",e=>{
+      e.preventDefault();
+      const n=f.map(k=>parseInt($("a_n"+k).value,10)),m=$("a_msg");
+      const id=AZ.normalizeId($("a_id").value)||"N°"+AZ.nextNumericId(draws);
+      if(n.some(x=>isNaN(x))){m.className="msg err";m.textContent="Remplissez les 5 cases (N1 à N5) avec des nombres entiers.";return}
+      const err=AZ.validateNumbers(n);
+      if(err.length){m.className="msg err";m.textContent=err.join(" ");return}
+      if(draws.some(d=>AZ.normalizeId(d.id)===id)){m.className="msg err";m.textContent="Le tirage "+id+" existe déjà.";return}
+      const same=draws.find(d=>d.n.join(",")===n.join(","));
+      if(same){m.className="msg err";m.textContent="Cette combinaison est déjà enregistrée ("+same.id+").";return}
+      const wantChk=!!($("a_chk")&&$("a_chk").checked);ui.lastCheck=null;
+      const r=commit(draws.concat([{id:id,n:n}]),{okMsg:"Tirage "+id+" enregistré ("+(draws.length+1)+" tirages)."});
+      if(r.ok&&wantChk)runChecks(id,n);
+      render();
+      const mm=$("a_msg");
+      if(r.ok){mm.className="msg ok";mm.textContent="Tirage "+id+" enregistré. Total : "+draws.length+" tirages. Les analyses sont à jour."}
+      else{mm.className="msg err";mm.textContent=r.error}
+      const f1=$("a_n1");if(f1)f1.focus();
+    });
+    qa("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+      const i=+b.dataset.del,d=draws[i];
+      armed(b,"Supprimer","Confirmer ?",()=>{
+        if(draws.length<=1&&isDiamant()){toast("Il doit rester au moins un tirage. Utilisez « Restaurer » pour changer d’historique.","err");return}
+        const r=commit(draws.filter((_,k)=>k!==i),{snapshot:"avant suppression de "+d.id,okMsg:"Tirage "+d.id+" supprimé. Une sauvegarde de sécurité a été créée."});
+        render();
+      });
+    }));
+    $("xlsFile").addEventListener("change",e=>{const fl=e.target.files&&e.target.files[0];if(fl)loadXlsx(fl)});
+    $("doImp").addEventListener("click",()=>{
+      ui.impText=$("imp").value;
+      const cands=AZ.parseTextLines(ui.impText);
+      if(!cands.length){ui.msg.imp={kind:"err",text:"Aucune ligne de tirage à analyser."};render();return}
+      setPending("texte collé",cands);ui.msg.imp={kind:"ok",text:cands.length+" ligne(s) analysée(s) : vérifiez ci-dessous puis confirmez."};render();
+    });
+    if($("pSort"))$("pSort").addEventListener("change",e=>{ui.pendSort=e.target.checked;render()});
+    if($("pSheet"))$("pSheet").addEventListener("change",e=>{
+      const sh=ui.xlsSheets.find(s=>s.name===e.target.value);ui.pendSheet=sh.name;ui.pendingCands=AZ.sheetToCandidates(sh);render()});
+    if($("pOk"))$("pOk").addEventListener("click",confirmPending);
+    if($("pNo"))$("pNo").addEventListener("click",()=>{ui.pending=null;ui.pendingCands=null;render()});
+    const jsonText=()=>AZ.makeBackupJson(draws,VERSION,undefined,sets,GAME),csvText=()=>AZ.toCsv(draws);
+    const doSave=(name,mime,text,label)=>{if(!draws.length){ui.msg.bk={kind:"err",text:"Aucun tirage à sauvegarder pour ce jeu."};render();return}
+      const ok=saveFile(name,mime,text);ui.msg.bk={kind:ok?"ok":"err",text:ok?label+" préparé : "+name+". Cherchez-le dans Téléchargements. Si rien n’apparaît, utilisez « Copier » ou le texte ci-dessous.":"Téléchargement impossible sur cet appareil. Utilisez « Copier » ou le texte ci-dessous."};render();toast(ok?"Fichier "+name+" préparé.":"Téléchargement impossible : utilisez Copier.",ok?"":"err")};
+    $("bkAll").addEventListener("click",()=>doSave("azarakor-historique-"+GAME.id+"_"+stamp()+".json","application/json",jsonText(),"Sauvegarde complète"));
+    $("exJson").addEventListener("click",()=>doSave("azarakor-historique-"+GAME.id+"_"+stamp()+".json","application/json",jsonText(),"Export JSON"));
+    $("exCsv").addEventListener("click",()=>doSave("azarakor-historique-"+GAME.id+"_"+stamp()+".csv","text/csv",csvText(),"Export CSV"));
+    const doCopy=(t,l)=>!draws.length?(ui.msg.bk={kind:"err",text:"Aucun tirage à copier pour ce jeu."},render()):copyText(t,ok=>{ui.exportText=t;ui.msg.bk={kind:ok?"ok":"err",text:ok?l+" copié ("+draws.length+" tirages).":"Copie impossible : sélectionnez le texte ci-dessous."};render()});
+    $("cpJson").addEventListener("click",()=>doCopy(jsonText(),"JSON"));
+    $("cpCsv").addEventListener("click",()=>doCopy(csvText(),"CSV"));
+    $("rFile").addEventListener("change",async e=>{
+      const fl=e.target.files&&e.target.files[0];if(!fl)return;
+      try{if(fl.size>8*1024*1024)throw new Error("Fichier trop volumineux.");startRestoreText(await readText(fl),fl.name)}
+      catch(err){ui.msg.bk={kind:"err",text:"Lecture impossible : "+err.message};render()}
+    });
+    $("rPaste").addEventListener("click",()=>startRestoreText($("rTxt").value,null));
+    qa("[data-rmode]").forEach(b=>b.addEventListener("click",()=>{ui.restore.mode=b.dataset.rmode;render()}));
+    if($("rOk"))$("rOk").addEventListener("click",confirmRestore);
+    if($("rNo"))$("rNo").addEventListener("click",()=>{ui.restore=null;render()});
+    qa("[data-snrest]").forEach(b=>b.addEventListener("click",()=>{
+      const s=getSnaps()[+b.dataset.snrest];
+      armed(b,"Restaurer","Confirmer ?",()=>{
+        const chk=AZ.parseBackupJson(JSON.stringify({app:AZ.APP_NAME,count:s.draws.length,checksum:s.checksum,draws:s.draws}));
+        if(!chk.ok){ui.msg.snap={kind:"err",text:"Cette copie de sécurité est endommagée : "+chk.errors[0]};render();return}
+        const r=commit(copyDraws(chk.draws),{snapshot:"avant retour à la copie du "+fmtDate(s.t),okMsg:"Copie de sécurité restaurée ("+chk.draws.length+" tirages)."});
+        ui.msg.snap={kind:r.ok?"ok":"err",text:r.ok?"Copie du "+fmtDate(s.t)+" restaurée.":r.error};render();
+      });
+    }));
+    qa("[data-sndl]").forEach(b=>b.addEventListener("click",()=>{
+      const s=getSnaps()[+b.dataset.sndl],ok=saveFile("azarakor-securite_"+s.t.slice(0,16).replace(/[:T]/g,"-")+".json","application/json",AZ.makeBackupJson(s.draws,VERSION,undefined,undefined,GAME));
+      ui.msg.snap={kind:ok?"ok":"err",text:ok?"Fichier préparé dans Téléchargements.":"Téléchargement impossible."};render()}));
+    $("doReset").addEventListener("click",function(){
+      armed(this,isDiamant()?"Rétablir les 46 tirages d’origine":"Vider l’historique de ce jeu","Confirmer la réinitialisation ?",()=>{
+        const r=commit(seedFor(),{snapshot:"avant réinitialisation",okMsg:isDiamant()?"Jeu d’origine rétabli. Une sauvegarde de sécurité a été créée.":"Historique de "+GAME.name+" vidé. Une sauvegarde de sécurité a été créée."});
+        ui.msg.reset={kind:r.ok?"ok":"err",text:r.ok?(isDiamant()?"Jeu d’origine rétabli. L’ancien historique est dans « Sauvegardes de sécurité ».":"Historique vidé. L’ancien historique est dans « Sauvegardes de sécurité »."):r.error};render();
+      });
+    });
+  }
+  if(r==="frequences"){
+    qa("[data-fs]").forEach(b=>b.addEventListener("click",()=>{ui.freqSort=b.dataset.fs;render()}));
+    $("fh").addEventListener("change",e=>{ui.freqHide=e.target.checked;render()});
+  }
+  if(r==="associations")qa("[data-pair]").forEach(b=>b.addEventListener("click",()=>{ui.pair=+b.dataset.pair;render()}));
+  if(r==="structures")qa("[data-sn]").forEach(b=>b.addEventListener("click",()=>{ui.structN=+b.dataset.sn;render()}));
+  if(r==="reduction")qa("[data-rn]").forEach(b=>b.addEventListener("click",()=>{ui.redN=+b.dataset.rn;render()}));
+  if(r==="generateur"){
+    qa("[data-gi]").forEach(i=>i.addEventListener("change",()=>{ui.genInts[+i.dataset.gi]=Math.max(1,Math.min(89,parseInt(i.value,10)||1));render()}));
+    qa("[data-an]").forEach(b=>b.addEventListener("click",()=>{ui.autoN=+b.dataset.an;ui.exportFrom=null;render()}));
+    $("gCopy").addEventListener("click",()=>{
+      const t=AZ.gridsToText(M.sel(ui.autoN).map(x=>x.g));
+      copyText(t,ok=>{ui.exportText=t;ui.exportFrom="gen";ui.msg.gen={kind:ok?"ok":"err",text:ok?ui.autoN+" grilles copiées.":"Copie impossible : sélectionnez le texte ci-dessous."};render()});
+    });
+    $("gSave").addEventListener("click",()=>{
+      const grids=M.sel(ui.autoN).map(r=>r.g.n.slice()),v=AZ.validateGrids(grids,ui.autoN);
+      if(!v.ok){ui.msg.gsave={kind:"err",text:"Les contrôles des grilles ne sont pas tous réussis : jeu non enregistré."};render();return}
+      const key=g=>g.map(x=>x.join(",")).join(";"),same=sets.find(x=>key(x.grids)===key(grids)&&!x.checks.length);
+      if(same){ui.msg.gsave={kind:"err",text:"Ce jeu est déjà enregistré et en attente ("+same.id+")."};render();return}
+      const num=sets.reduce((m,x)=>Math.max(m,parseInt(String(x.id).replace(/\D/g,""),10)||0),0)+1,forDraw="N°"+AZ.nextNumericId(draws);
+      const set={id:"J"+num,label:"Jeu J"+num+" · "+grids.length+" grilles",createdAt:new Date().toISOString(),forDraw:forDraw,historyCount:draws.length,historyChecksum:AZ.checksum(draws),grids:grids,checks:[]};
+      const r=commitSets(sets.concat([set]),"Jeu J"+num+" enregistré.");
+      ui.msg.gsave=r.ok?{kind:"ok",text:"Jeu J"+num+" enregistré : "+grids.length+" grilles, prévu pour "+forDraw+". Retrouvez-le dans « Mes grilles »."}:{kind:"err",text:r.error};
+      render();
+    });
+    $("gCsv").addEventListener("click",()=>{
+      const name="azarakor-grilles-"+ui.autoN+"_"+stamp()+".csv",ok=saveFile(name,"text/csv",AZ.gridsToCsv(M.sel(ui.autoN).map(x=>x.g)));
+      ui.exportFrom="gen";ui.msg.gen={kind:ok?"ok":"err",text:ok?"Fichier "+name+" préparé dans Téléchargements. Sinon, copiez le texte ci-dessous.":"Téléchargement impossible : utilisez Copier."};render();
+    });
+  }
+  if(r==="mesgrilles"){
+    qa("[data-ck]").forEach(b=>b.addEventListener("click",()=>{
+      const id=b.dataset.ck,d=draws[+$("ck_"+id).value],st=sets.find(x=>x.id===id);if(!st||!d)return;
+      const out=commitSets(sets.map(x=>x.id===id?Object.assign({},x,{checks:x.checks.concat([makeCheck(d.id,d.n,x.grids)])}):x),"Jeu "+id+" contrôlé avec "+d.id+".");
+      ui.msg["set_"+id]=out.ok?{kind:"ok",text:"Contrôle effectué avec "+d.id+"."}:{kind:"err",text:out.error};render();
+    }));
+    qa("[data-scopy]").forEach(b=>b.addEventListener("click",()=>{
+      const st=sets.find(x=>x.id===b.dataset.scopy);
+      copyText(AZ.gridsToText(st.grids),ok=>{ui.msg["set_"+st.id]={kind:ok?"ok":"err",text:ok?st.grids.length+" grilles copiées.":"Copie impossible."};render()});
+    }));
+    qa("[data-sdel]").forEach(b=>b.addEventListener("click",()=>{
+      armed(b,"Supprimer","Confirmer ?",()=>{const id=b.dataset.sdel;commitSets(sets.filter(x=>x.id!==id),"Jeu "+id+" supprimé.");render()});
+    }));
+  }
+  if(r==="optimisation"){
+    qa("[data-w]").forEach(i=>i.addEventListener("change",()=>{weights[i.dataset.w]=Math.max(0,parseFloat(i.value)||0);cache.clear();render()}));
+    $("wReset").addEventListener("click",()=>{weights=Object.assign({},AZ.W_DEFAULT);cache.clear();render()});
+  }
+  if(r==="tests"||r==="hasard"){
+    if($("tW")){
+      $("tW").addEventListener("change",()=>{ui.W=Math.max(3,Math.min(draws.length-1,parseInt($("tW").value,10)||10));ui.haz=null;render()});
+      $("tN").addEventListener("change",()=>{ui.N=Math.max(1,Math.min(500,parseInt($("tN").value,10)||50));ui.haz=null;render()});
+    }
+  }
+  if(r==="hasard"){
+    $("runHaz").addEventListener("click",function(){
+      ui.seed=(parseInt($("hSeed").value,10)||0)>>>0;ui.R=Math.max(20,Math.min(2000,parseInt($("hR").value,10)||300));
+      this.disabled=true;$("hz_msg").className="msg";$("hz_msg").textContent="Calcul en cours…";
+      setTimeout(()=>{ui.haz=AZ.runSimulation(draws,effW(),M.chrono(effW(),ui.N),{seed:ui.seed,R:ui.R,extraSizes:[50,100,180]});render()},40);
+    });
+  }
+}
+
+/* ---------- PWA : service worker et mises à jour ---------- */
+if("serviceWorker" in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController){$("updbar").hidden=false}});
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
+    }).catch(()=>{});
+  });
+  $("updbtn").addEventListener("click",()=>location.reload());
+}
+window.__azarakor={get draws(){return draws},get sets(){return sets},M:M,AZ:AZ,ui:ui,render:render,commit:commit,get KEY(){return KEY},get KEY_BK(){return KEY_BK},get GAME(){return GAME},GAMES:GAMES,switchGame:switchGame,peekGame:peekGame,makeAllJson:makeAllJson,getSnaps:getSnaps,VERSION:VERSION};
+render();
+</script>
+</body></html>
